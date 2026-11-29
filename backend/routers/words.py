@@ -62,8 +62,12 @@ def _sync_card_to_db(wc: WordCard, c: Card, lapses_delta: int = 0):
 
 def _word_with_card(word: Word, wc: Optional[WordCard]) -> dict:
     now = datetime.now(timezone.utc)
-    content, stale = word_content(word)
-    image_path, image_version = (None, None) if stale else verified_image(word)
+    content, _ = word_content(word)
+    image_path, image_version = (
+        verified_image(word)
+        if content["example_zh"] == word.example_zh and content["meaning"] == word.meaning
+        else (None, None)
+    )
     due = wc.due if wc else now
     if due.tzinfo is None:
         due = due.replace(tzinfo=timezone.utc)

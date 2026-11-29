@@ -31,8 +31,24 @@ def verified_image(word, image_root: Path = IMAGE_ROOT) -> tuple[str | None, str
         relative = f"hsk{level}/word_{word.id}_{fingerprint}.webp"
     else:
         legacy = LEGACY_IMAGES.get(str(word.id))
-        if not legacy or legacy[0] != fingerprint or legacy[2] != level:
+        if not legacy or legacy[2] != level:
             return None, None
+        if legacy[0] != fingerprint:
+            # A reviewed vocabulary pronunciation may have changed while the
+            # illustrated word and Chinese sentence stayed the same. Accept
+            # the old image only when its complete original fingerprint still
+            # matches this exact word, meaning and sentence.
+            from chinese_word_view import _catalogs
+            from chinese_pronunciation_overrides import WORD_SOURCE_PINYIN
+
+            pair = _catalogs().get((level, word.id))
+            old_pinyin = (pair.get("source_pinyin") if pair else None) or WORD_SOURCE_PINYIN.get(word.id)
+            if (not pair or pair["chinese"] != word.chinese or
+                    pair["example_zh"] != word.example_zh or
+                    pair["pinyin"] != word.pinyin or not old_pinyin or
+                    image_fingerprint(level, word.chinese, old_pinyin,
+                                      word.meaning, word.example_zh) != legacy[0]):
+                return None, None
         relative = f"hsk{level}/word_{legacy[1]}.webp"
     image = image_root / relative
     try:
