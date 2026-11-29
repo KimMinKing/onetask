@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerInit } from "@/components/ServiceWorkerInit";
 import { StudyTimer } from "@/components/StudyTimer";
+import { StudyExitNav } from "@/components/StudyExitNav";
 
 const a2g = localFont({
   src: [
@@ -46,6 +47,7 @@ export default function RootLayout({
         <ServiceWorkerInit />
         <Suspense fallback={null}><StudyTimer /></Suspense>
         <div id="app-frame">
+          <StudyExitNav />
           {children}
         </div>
       </body>
